@@ -23,6 +23,7 @@
             justify-content: center;
             align-items: center;
             user-select: none;
+            overflow: hidden;
         }
 
         .container {
@@ -258,6 +259,7 @@
         }
 
         .board {
+            touch-action: none;
             display: grid;
             gap: 1.5px;
             background: #FFFFFF;
@@ -1538,6 +1540,7 @@
                 lastDragKey = null;
                 dragStartKey = `${r},${c}`;
                 dragMode = (mark === 'X' || mark === 'E') ? 'clear' : 'mark';
+                board.setPointerCapture(e.pointerId);
             });
 
             function dragAct(key) {
@@ -1559,7 +1562,7 @@
 
             board.addEventListener('pointermove', (e) => {
                 if (!isDragging) return;
-                const cell = e.target.closest('.cell');
+                const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell');
                 if (!cell) return;
                 const key = `${cell.dataset.row},${cell.dataset.col}`;
                 if (key === lastDragKey) return;
