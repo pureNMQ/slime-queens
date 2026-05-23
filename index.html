@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>史莱姆 Queens</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #FFFFFF;
+            color: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            padding: 20px;
+        }
+
+        /* ========== MENU SCREEN ========== */
+        .menu-screen {
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+        }
+
+        .menu-subtitle {
+            font-size: 15px;
+            color: #888888;
+            margin-bottom: 36px;
+            line-height: 1.5;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .difficulty-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .menu-diff-btn {
+            padding: 14px 20px;
+            border: 1.5px solid #e5e5e5;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #1a1a1a;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.15s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-diff-btn:hover {
+            border-color: #1a1a1a;
+            background: #f5f5f5;
+        }
+
+        .menu-diff-btn .size {
+            font-weight: 600;
+        }
+
+        .menu-diff-btn .best-time {
+            font-size: 13px;
+            color: #aaaaaa;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .menu-diff-btn .best-time.has-record {
+            color: #4F46E5;
+        }
+
+        .menu-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.15s;
+            width: 100%;
+            max-width: 260px;
+            margin: 0 auto;
+            letter-spacing: -0.2px;
+        }
+
+        .menu-btn-primary {
+            background: #1a1a1a;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+
+        .menu-btn-primary:hover {
+            background: #333333;
+            transform: translateY(-1px);
+        }
+
+        .menu-btn-primary:disabled {
+            background: #cccccc;
+            color: #888888;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .menu-btn-secondary {
+            background: transparent;
+            color: #666666;
+            border: 1.5px solid #e5e5e5;
+        }
+
+        .menu-btn-secondary:hover {
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        /* ========== GAME SCREEN ========== */
+        .game-screen {
+            display: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+        }
+
+        .rules-table {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 12px auto;
+            border-collapse: collapse;
+            font-size: 11px;
+            color: #666666;
+            text-align: center;
+            line-height: 1.4;
+            border: 1px solid #e5e5e5;
+            background: #fafafa;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .rules-table td {
+            padding: 5px 8px;
+            border-right: 1px solid #e5e5e5;
+        }
+
+        .rules-table td:last-child {
+            border-right: none;
+        }
+
+        .control-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s;
+            letter-spacing: -0.2px;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: #333333;
+        }
+
+        .timer {
+            color: #888888;
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+
+        .progress {
+            color: #888888;
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+
+        .lives {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+        }
+
+        .heart {
+            width: 16px;
+            height: 16px;
+            color: #ef4444;
+            transition: all 0.2s;
+        }
+
+        .heart.lost {
+            color: #d1d5db;
+            transform: scale(0.85);
+        }
+
+        .board-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .board {
+            display: grid;
+            gap: 1.5px;
+            background: #FFFFFF;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            width: 100%;
+            aspect-ratio: 1;
+            overflow: hidden;
+        }
+
+        .cell {
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: filter 0.12s;
+            border-radius: 6px;
+        }
+
+        .cell:hover {
+            filter: brightness(0.96);
+        }
+
+        .cell .slime-svg {
+            width: 70%;
+            height: 70%;
+            pointer-events: none;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+        }
+
+        .cell .x-mark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+        }
+
+        .cell .x-mark.error {
+            color: rgba(220, 38, 38, 0.7);
+        }
+
+        .status {
+            text-align: center;
+            font-size: 12px;
+            color: #999999;
+            min-height: 18px;
+            margin-bottom: 4px;
+        }
+
+        .message-box {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4F46E5;
+            min-height: 26px;
+            margin-bottom: 6px;
+            letter-spacing: -0.2px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .loading-text {
+            color: #888888;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Win Modal */
+        .win-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .win-box {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 32px 28px;
+            max-width: 380px;
+            width: 90%;
+            border: 1px solid #e5e5e5;
+            text-align: center;
+        }
+
+        .win-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            color: #4F46E5;
+        }
+
+        .win-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .win-time {
+            font-size: 36px;
+            font-weight: 700;
+            color: #4F46E5;
+            margin-bottom: 4px;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .win-detail {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 24px;
+        }
+
+        .win-best {
+            font-size: 13px;
+            color: #4F46E5;
+            margin-bottom: 24px;
+            padding: 8px 16px;
+            background: #EEF2FF;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .win-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- ========== MAIN MENU ========== -->
+        <div class="menu-screen" id="menuScreen">
+            <div class="menu-title">史莱姆 Queens</div>
+            <div class="menu-subtitle">
+                在彩色格子中找到所有隐藏的史莱姆！
+            </div>
+            <div class="difficulty-menu" id="difficultyMenu">
+                <button class="menu-diff-btn" data-size="5">
+                    <span class="size">5 × 5</span>
+                    <span class="best-time" id="bestTime5">--</span>
+                </button>
+                <button class="menu-diff-btn" data-size="6">
+                    <span class="size">6 × 6</span>
+                    <span class="best-time" id="bestTime6">--</span>
+                </button>
+                <button class="menu-diff-btn" data-size="7">
+                    <span class="size">7 × 7</span>
+                    <span class="best-time" id="bestTime7">--</span>
+                </button>
+                <button class="menu-diff-btn" data-size="8">
+                    <span class="size">8 × 8</span>
+                    <span class="best-time" id="bestTime8">--</span>
+                </button>
+                <button class="menu-diff-btn" data-size="9">
+                    <span class="size">9 × 9</span>
+                    <span class="best-time" id="bestTime9">--</span>
+                </button>
+                <button class="menu-diff-btn" data-size="10">
+                    <span class="size">10 × 10</span>
+                    <span class="best-time" id="bestTime10">--</span>
+                </button>
+            </div>
+            <div class="menu-buttons">
+                <button class="menu-btn menu-btn-primary" id="startGameBtn" disabled>选择难度开始游戏</button>
+                <button class="menu-btn menu-btn-secondary" id="menuRulesBtn">游戏规则</button>
+            </div>
+        </div>
+
+        <!-- ========== GAME SCREEN ========== -->
+        <div class="game-screen" id="gameScreen">
+            <div class="header">
+                <h1>史莱姆 Queens</h1>
+            </div>
+
+            <table class="rules-table">
+                <tr>
+                    <td>每种颜色区域<br>恰好一只史莱姆</td>
+                    <td>每行每列<br>恰好一只史莱姆</td>
+                    <td>史莱姆不相邻<br>（含对角线）</td>
+                </tr>
+            </table>
+
+            <div class="control-bar">
+                <div class="lives" id="lives">
+                    <svg class="heart" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                    <svg class="heart" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </div>
+                <span class="timer" id="timer">00:00</span>
+                <span class="progress" id="progress">0 / 0</span>
+            </div>
+
+            <div class="board-wrapper">
+                <div class="board" id="board"></div>
+            </div>
+
+            <div class="control-bar">
+                <button class="btn btn-primary" id="newGameBtn">新游戏</button>
+                <button class="btn btn-primary" id="locateBtn" style="background:#F0C040;color:#fff;">提示</button>
+                <button class="btn btn-primary" id="backMenuBtn" style="background:#666;color:#fff;">主菜单</button>
+            </div>
+
+            <div class="status" id="status">点击一次标记 X，再次点击放置史莱姆</div>
+            <div class="message-box" id="message"></div>
+        </div>
+    </div>
+
+    <div class="loading-overlay hidden" id="loading">
+        <div class="loading-text">正在生成谜题...</div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="hidden" id="rulesModal"
+        style="position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:200;display:flex;align-items:center;justify-content:center;">
+        <div
+            style="background:#FFFFFF;border-radius:16px;padding:28px;max-width:420px;width:90%;border:1px solid #e5e5e5;">
+            <h2 style="color:#1a1a1a;margin-bottom:16px;font-size:20px;font-weight:700;">游戏规则</h2>
+            <div style="text-align:left;line-height:2;font-size:14px;color:#444444;">
+                <p><b>1. 颜色唯一性</b><br>每种颜色区域中恰好有一只史莱姆。</p>
+                <p><b>2. 行列唯一性</b><br>每一行、每一列中恰好有一只史莱姆。</p>
+                <p><b>3. 不相邻</b><br>任意两只史莱姆不能相邻（包括对角线方向）。</p>
+            </div>
+            <div style="margin-top:20px;text-align:left;line-height:2;font-size:14px;color:#888888;">
+                <p><b>操作方式</b><br>单击空白格 → 标记 X<br>单击 X → 清除<br>快速双击 → 放置史莱姆</p>
+            </div>
+            <button class="menu-btn menu-btn-primary" id="closeRulesBtn"
+                style="margin-top:20px;max-width:100%;">我知道了</button>
+        </div>
+    </div>
+
+    <!-- Win Modal -->
+    <div class="hidden" id="winModal"
+        style="position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:200;display:flex;align-items:center;justify-content:center;">
+        <div class="win-box">
+            <svg class="win-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M508.444444 927.288889c-23.466667 0-47.644444-0.711111-71.111111-2.133333-71.822222-4.977778-137.955556-16.355556-200.533333-35.555556C127.288889 856.177778 57.6 779.377778 29.155556 661.333333c-25.6-108.8-7.111111-216.888889 55.466666-321.422222 73.955556-123.022222 179.911111-201.244444 315.022222-231.111111 6.4-1.422222 12.8-2.133333 18.488889-3.555556l6.4-0.711111c15.644444-2.844444 31.288889-2.844444 46.222223-3.555555 7.822222 0 14.933333-0.711111 22.755555-0.711111 174.222222 4.266667 315.022222 70.4 418.133333 194.844444 71.111111 86.044444 103.111111 182.755556 93.866667 288-9.244444 103.822222-59.022222 191.288889-148.622222 259.555556-60.444444 46.222222-130.133333 62.577778-184.888889 71.111111-52.622222 9.244444-107.377778 13.511111-163.555556 13.511111zM499.2 128.711111c-24.888889 0-51.2 2.133333-76.088889 5.688889-113.066667 17.777778-208.355556 76.088889-282.311111 174.222222C59.022222 417.422222 30.577778 531.911111 56.177778 649.244444c24.177778 110.933333 88.177778 182.755556 190.577778 213.333334 78.222222 23.466667 163.555556 34.844444 260.266666 35.555555h14.933334c38.4 0 78.222222-2.844444 122.311111-9.244444 48.355556-7.111111 98.844444-15.644444 144.355555-38.4 172.088889-86.755556 238.222222-275.911111 157.866667-450.133333-41.244444-88.888889-108.8-158.577778-201.955556-208.355556-80.355556-41.955556-162.133333-63.288889-245.333333-63.288889z"
+                    fill="currentColor" />
+                <path
+                    d="M758.755556 829.155556c-9.244444 0-14.933333-3.555556-17.066667-9.955556-2.133333-6.4 0.711111-12.088889 7.111111-15.644444 3.555556-2.133333 7.822222-3.555556 12.088889-4.977778 1.422222-0.711111 2.844444-0.711111 3.555555-1.422222 49.777778-19.2 80.355556-43.377778 98.844445-78.222223 2.844444-4.977778 6.4-11.377778 13.511111-11.377777 2.133333 0 4.266667 0.711111 7.111111 2.133333 12.8 7.111111 6.4 19.2 4.266667 23.466667-19.911111 36.977778-51.2 64-98.844445 85.333333-7.111111 3.555556-14.933333 5.688889-21.333333 7.822222-2.844444 0.711111-4.977778 2.133333-7.822222 2.844445h-1.422222z"
+                    fill="currentColor" />
+                <path
+                    d="M399.644444 546.844444c-15.644444-0.711111-32.711111-2.844444-46.222222-16.355555-3.555556-2.844444-13.511111-12.8-4.977778-23.466667 2.844444-3.555556 6.4-4.977778 9.955556-4.977778 4.977778 0 9.244444 2.844444 13.511111 6.4 8.533333 6.4 17.777778 9.955556 27.733333 9.955556 9.244444 0 19.2-2.844444 30.577778-8.533333 2.133333-0.711111 3.555556-2.133333 5.688889-3.555556 1.422222-1.422222 3.555556-2.133333 4.977778-3.555555 3.555556-2.133333 6.4-2.844444 9.244444-2.844445 3.555556 0 7.111111 1.422222 9.955556 4.977778 5.688889 6.4 4.266667 13.511111-2.133333 20.622222-17.066667 17.066667-39.822222 20.622222-58.311112 21.333333z"
+                    fill="currentColor" />
+                <path
+                    d="M582.4 477.866667c-1.422222 0-3.555556 0-4.977778-0.711111-14.222222-2.844444-17.777778-14.222222-19.2-22.755556-0.711111-2.133333 0-4.266667 0-6.4v-2.844444c0-21.333333 7.822222-34.844444 22.755556-39.111112 2.844444-0.711111 4.977778-0.711111 7.111111-0.711111 8.533333 0 14.933333 4.977778 19.2 13.511111 5.688889 12.8 4.977778 27.022222-2.844445 42.666667-4.977778 11.377778-12.088889 16.355556-22.044444 16.355556z"
+                    fill="currentColor" />
+                <path
+                    d="M228.266667 484.266667c-3.555556 0-6.4-0.711111-9.955556-2.133334-11.377778-4.977778-16.355556-14.933333-15.644444-29.866666 0.711111-27.022222 12.8-35.555556 22.755555-39.111111 2.844444-0.711111 5.688889-1.422222 7.822222-1.422223 8.533333 0 14.933333 4.977778 18.488889 13.511111 6.4 17.066667 4.266667 34.133333-7.111111 49.777778-3.555556 5.688889-9.955556 9.244444-16.355555 9.244445z"
+                    fill="currentColor" />
+                <path
+                    d="M890.311111 674.844444c-9.955556 0-14.933333-4.977778-14.933333-14.222222 0-8.533333 5.688889-14.222222 14.222222-14.933333 4.266667 0 7.822222 1.422222 10.666667 4.266667 2.844444 2.844444 3.555556 6.4 3.555555 10.666666-0.711111 7.822222-5.688889 13.511111-13.511111 14.222222z"
+                    fill="currentColor" />
+            </svg>
+            <div class="win-title">恭喜通关！</div>
+            <div class="win-time" id="winTime">00:00</div>
+            <div class="win-detail" id="winDetail">5×5</div>
+            <div class="win-best hidden" id="winBest">新最佳纪录！</div>
+            <div class="win-buttons">
+                <button class="menu-btn menu-btn-primary" id="winNewGameBtn" style="max-width:200px;">再来一局</button>
+                <button class="menu-btn menu-btn-secondary" id="winMenuBtn" style="max-width:200px;">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fail Modal -->
+    <div class="hidden" id="failModal"
+        style="position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:201;display:flex;align-items:center;justify-content:center;">
+        <div class="win-box">
+            <div style="font-size:48px;margin-bottom:8px;line-height:1;">💔</div>
+            <div class="win-title" style="color:#ef4444;">游戏结束</div>
+            <div class="win-detail">生命值耗尽，史莱姆们四散而去……</div>
+            <div class="win-buttons">
+                <button class="menu-btn menu-btn-primary" id="failRetryBtn" style="max-width:200px;">重新开始</button>
+                <button class="menu-btn menu-btn-secondary" id="failMenuBtn" style="max-width:200px;">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hint Modal -->
+    <div class="hidden" id="hintModal"
+        style="position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:202;display:flex;align-items:center;justify-content:center;">
+        <div class="win-box">
+            <div class="win-title" style="font-size:18px;">提示</div>
+            <div class="win-detail" style="margin-bottom:12px;">请输入"我是大笨蛋"使用提示</div>
+            <input type="text" id="hintInput"
+                style="width:100%;padding:8px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:16px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:16px;"
+                placeholder="我是大笨蛋" maxlength="8" autocomplete="off">
+            <div class="win-buttons">
+                <button class="menu-btn menu-btn-primary" id="hintConfirmBtn" style="max-width:200px;">确认</button>
+                <button class="menu-btn menu-btn-secondary" id="hintCancelBtn" style="max-width:200px;">算了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preload slime SVG template -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" style="display:none" id="slimeTemplate">
+        <path
+            d="M508.444444 927.288889c-23.466667 0-47.644444-0.711111-71.111111-2.133333-71.822222-4.977778-137.955556-16.355556-200.533333-35.555556C127.288889 856.177778 57.6 779.377778 29.155556 661.333333c-25.6-108.8-7.111111-216.888889 55.466666-321.422222 73.955556-123.022222 179.911111-201.244444 315.022222-231.111111 6.4-1.422222 12.8-2.133333 18.488889-3.555556l6.4-0.711111c15.644444-2.844444 31.288889-2.844444 46.222223-3.555555 7.822222 0 14.933333-0.711111 22.755555-0.711111 174.222222 4.266667 315.022222 70.4 418.133333 194.844444 71.111111 86.044444 103.111111 182.755556 93.866667 288-9.244444 103.822222-59.022222 191.288889-148.622222 259.555556-60.444444 46.222222-130.133333 62.577778-184.888889 71.111111-52.622222 9.244444-107.377778 13.511111-163.555556 13.511111zM499.2 128.711111c-24.888889 0-51.2 2.133333-76.088889 5.688889-113.066667 17.777778-208.355556 76.088889-282.311111 174.222222C59.022222 417.422222 30.577778 531.911111 56.177778 649.244444c24.177778 110.933333 88.177778 182.755556 190.577778 213.333334 78.222222 23.466667 163.555556 34.844444 260.266666 35.555555h14.933334c38.4 0 78.222222-2.844444 122.311111-9.244444 48.355556-7.111111 98.844444-15.644444 144.355555-38.4 172.088889-86.755556 238.222222-275.911111 157.866667-450.133333-41.244444-88.888889-108.8-158.577778-201.955556-208.355556-80.355556-41.955556-162.133333-63.288889-245.333333-63.288889z"
+            fill="currentColor" />
+        <path
+            d="M758.755556 829.155556c-9.244444 0-14.933333-3.555556-17.066667-9.955556-2.133333-6.4 0.711111-12.088889 7.111111-15.644444 3.555556-2.133333 7.822222-3.555556 12.088889-4.977778 1.422222-0.711111 2.844444-0.711111 3.555555-1.422222 49.777778-19.2 80.355556-43.377778 98.844445-78.222223 2.844444-4.977778 6.4-11.377778 13.511111-11.377777 2.133333 0 4.266667 0.711111 7.111111 2.133333 12.8 7.111111 6.4 19.2 4.266667 23.466667-19.911111 36.977778-51.2 64-98.844445 85.333333-7.111111 3.555556-14.933333 5.688889-21.333333 7.822222-2.844444 0.711111-4.977778 2.133333-7.822222 2.844445h-1.422222z"
+            fill="currentColor" />
+        <path
+            d="M399.644444 546.844444c-15.644444-0.711111-32.711111-2.844444-46.222222-16.355555-3.555556-2.844444-13.511111-12.8-4.977778-23.466667 2.844444-3.555556 6.4-4.977778 9.955556-4.977778 4.977778 0 9.244444 2.844444 13.511111 6.4 8.533333 6.4 17.777778 9.955556 27.733333 9.955556 9.244444 0 19.2-2.844444 30.577778-8.533333 2.133333-0.711111 3.555556-2.133333 5.688889-3.555556 1.422222-1.422222 3.555556-2.133333 4.977778-3.555555 3.555556-2.133333 6.4-2.844444 9.244444-2.844445 3.555556 0 7.111111 1.422222 9.955556 4.977778 5.688889 6.4 4.266667 13.511111-2.133333 20.622222-17.066667 17.066667-39.822222 20.622222-58.311112 21.333333z"
+            fill="currentColor" />
+        <path
+            d="M582.4 477.866667c-1.422222 0-3.555556 0-4.977778-0.711111-14.222222-2.844444-17.777778-14.222222-19.2-22.755556-0.711111-2.133333 0-4.266667 0-6.4v-2.844444c0-21.333333 7.822222-34.844444 22.755556-39.111112 2.844444-0.711111 4.977778-0.711111 7.111111-0.711111 8.533333 0 14.933333 4.977778 19.2 13.511111 5.688889 12.8 4.977778 27.022222-2.844445 42.666667-4.977778 11.377778-12.088889 16.355556-22.044444 16.355556z"
+            fill="currentColor" />
+        <path
+            d="M228.266667 484.266667c-3.555556 0-6.4-0.711111-9.955556-2.133334-11.377778-4.977778-16.355556-14.933333-15.644444-29.866666 0.711111-27.022222 12.8-35.555556 22.755555-39.111111 2.844444-0.711111 5.688889-1.422222 7.822222-1.422223 8.533333 0 14.933333 4.977778 18.488889 13.511111 6.4 17.066667 4.266667 34.133333-7.111111 49.777778-3.555556 5.688889-9.955556 9.244444-16.355555 9.244445z"
+            fill="currentColor" />
+        <path
+            d="M890.311111 674.844444c-9.955556 0-14.933333-4.977778-14.933333-14.222222 0-8.533333 5.688889-14.222222 14.222222-14.933333 4.266667 0 7.822222 1.422222 10.666667 4.266667 2.844444 2.844444 3.555556 6.4 3.555555 10.666666-0.711111 7.822222-5.688889 13.511111-13.511111 14.222222z"
+            fill="currentColor" />
+    </svg>
+
+    <script>
+        (function () {
+            // ==================== STATE ====================
+            const state = {
+                n: 5,
+                colors: [],      // [row][col] = color index 0..n-1
+                solution: [],    // [{row, col}] - correct slime positions
+                marks: [],       // [row][col] = 'X' | 'S' | ''
+                timerStart: 0,
+                timerInterval: null,
+                elapsed: 0,
+                solved: false,
+                generating: false,
+                usedLocate: false,
+                lives: 2,
+                hearts: null
+            };
+
+            // ==================== DOM REFS ====================
+            const menuScreen = document.getElementById('menuScreen');
+            const gameScreen = document.getElementById('gameScreen');
+            const board = document.getElementById('board');
+            const timerEl = document.getElementById('timer');
+            const progressEl = document.getElementById('progress');
+            const statusEl = document.getElementById('status');
+            const messageEl = document.getElementById('message');
+            const loadingEl = document.getElementById('loading');
+            const newGameBtn = document.getElementById('newGameBtn');
+            const backMenuBtn = document.getElementById('backMenuBtn');
+            const locateBtn = document.getElementById('locateBtn');
+            const startGameBtn = document.getElementById('startGameBtn');
+            const menuRulesBtn = document.getElementById('menuRulesBtn');
+            const rulesModal = document.getElementById('rulesModal');
+            const closeRulesBtn = document.getElementById('closeRulesBtn');
+            const winModal = document.getElementById('winModal');
+            const failModal = document.getElementById('failModal');
+            const hintModal = document.getElementById('hintModal');
+            const hintInput = document.getElementById('hintInput');
+            const hintConfirmBtn = document.getElementById('hintConfirmBtn');
+            const hintCancelBtn = document.getElementById('hintCancelBtn');
+            const livesEl = document.getElementById('lives');
+            const menuDiffBtns = document.querySelectorAll('.menu-diff-btn');
+
+            let selectedMenuSize = null;
+
+            // ==================== REGION GENERATION ====================
+            function generateRegions(n) {
+                const grid = Array.from({ length: n }, () => Array(n).fill(-1));
+                const targetPerColor = n;
+
+                // Step 1: Pick n random seed positions (one per color)
+                const allCells = [];
+                for (let r = 0; r < n; r++)
+                    for (let c = 0; c < n; c++)
+                        allCells.push({ r, c });
+
+                // Shuffle
+                for (let i = allCells.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [allCells[i], allCells[j]] = [allCells[j], allCells[i]];
+                }
+
+                const seeds = allCells.slice(0, n);
+                const colorCells = Array.from({ length: n }, () => []);
+
+                for (let i = 0; i < n; i++) {
+                    const { r, c } = seeds[i];
+                    grid[r][c] = i;
+                    colorCells[i].push({ r, c });
+                }
+
+                // Step 2: Grow regions - alternate between colors
+                let totalAssigned = n;
+                const totalTarget = n * n;
+                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+                // Build a frontier for each color
+                const frontiers = colorCells.map(cells => [...cells]);
+
+                while (totalAssigned < totalTarget) {
+                    let placed = false;
+
+                    // Try each color in random order
+                    const colorOrder = [...Array(n).keys()];
+                    for (let i = colorOrder.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [colorOrder[i], colorOrder[j]] = [colorOrder[j], colorOrder[i]];
+                    }
+
+                    for (const c of colorOrder) {
+                        if (colorCells[c].length >= targetPerColor) continue;
+
+                        // Shuffle frontier
+                        const frontier = frontiers[c];
+                        for (let i = frontier.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [frontier[i], frontier[j]] = [frontier[j], frontier[i]];
+                        }
+
+                        for (const cell of frontier) {
+                            const neighbors = [];
+                            for (const [dr, dc] of dirs) {
+                                const nr = cell.r + dr;
+                                const nc = cell.c + dc;
+                                if (nr >= 0 && nr < n && nc >= 0 && nc < n && grid[nr][nc] === -1) {
+                                    neighbors.push({ r: nr, c: nc });
+                                }
+                            }
+                            if (neighbors.length === 0) continue;
+
+                            const picked = neighbors[Math.floor(Math.random() * neighbors.length)];
+                            grid[picked.r][picked.c] = c;
+                            colorCells[c].push(picked);
+                            frontiers[c].push(picked);
+                            totalAssigned++;
+                            placed = true;
+                            break;
+                        }
+                        if (placed) break;
+                    }
+
+                    if (!placed) {
+                        // Emergency: assign a random empty cell to a random adjacent color
+                        const emptyCells = [];
+                        for (let r = 0; r < n; r++)
+                            for (let c = 0; c < n; c++)
+                                if (grid[r][c] === -1) emptyCells.push({ r, c });
+
+                        if (emptyCells.length === 0) break;
+                        const cell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                        // Find adjacent colors
+                        const adjColors = [];
+                        for (const [dr, dc] of dirs) {
+                            const nr = cell.r + dr;
+                            const nc = cell.c + dc;
+                            if (nr >= 0 && nr < n && nc >= 0 && nc < n && grid[nr][nc] !== -1) {
+                                adjColors.push(grid[nr][nc]);
+                            }
+                        }
+                        const cc = adjColors.length > 0 ? adjColors[Math.floor(Math.random() * adjColors.length)] : 0;
+                        grid[cell.r][cell.c] = cc;
+                        colorCells[cc].push(cell);
+                        frontiers[cc].push(cell);
+                        totalAssigned++;
+                    }
+                }
+
+                return grid;
+            }
+
+            // ==================== CONNECTIVITY CHECK ====================
+            function ensureConnected(grid, n) {
+                // Check and fix: ensure each color forms exactly one connected region
+                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                const visited = Array.from({ length: n }, () => Array(n).fill(false));
+
+                for (let color = 0; color < n; color++) {
+                    // Find first cell of this color
+                    let startR = -1, startC = -1;
+                    outer:
+                    for (let r = 0; r < n; r++) {
+                        for (let c = 0; c < n; c++) {
+                            if (grid[r][c] === color) {
+                                startR = r;
+                                startC = c;
+                                break outer;
+                            }
+                        }
+                    }
+                    if (startR === -1) continue; // no cells for this color
+
+                    // BFS to find all connected cells of this color
+                    const connected = [];
+                    const queue = [{ r: startR, c: startC }];
+                    visited[startR][startC] = true;
+
+                    while (queue.length > 0) {
+                        const { r, c } = queue.shift();
+                        connected.push({ r, c });
+                        for (const [dr, dc] of dirs) {
+                            const nr = r + dr, nc = c + dc;
+                            if (nr >= 0 && nr < n && nc >= 0 && nc < n &&
+                                grid[nr][nc] === color && !visited[nr][nc]) {
+                                visited[nr][nc] = true;
+                                queue.push({ r: nr, c: nc });
+                            }
+                        }
+                    }
+
+                    // Find all cells of this color
+                    const allCells = [];
+                    for (let r = 0; r < n; r++) {
+                        for (let c = 0; c < n; c++) {
+                            if (grid[r][c] === color) {
+                                allCells.push({ r, c });
+                            }
+                        }
+                    }
+
+                    // If not all cells are connected, we have a problem
+                    if (connected.length !== allCells.length) {
+                        // Find disconnected cells
+                        const connectedSet = new Set(connected.map(({ r, c }) => `${r},${c}`));
+                        const disconnected = allCells.filter(({ r, c }) => !connectedSet.has(`${r},${c}`));
+
+                        // Reconnect by reassigning disconnected cells to neighboring colors
+                        for (const cell of disconnected) {
+                            const neighbors = [];
+                            for (const [dr, dc] of dirs) {
+                                const nr = cell.r + dr, nc = cell.c + dc;
+                                if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+                                    const nColor = grid[nr][nc];
+                                    if (nColor !== color) {
+                                        // Count how many cells of that color are connected to main region
+                                        let count = 0;
+                                        const seen = new Set();
+                                        const q = [{ r: nr, c: nc }];
+                                        seen.add(`${nr},${nc}`);
+                                        while (q.length > 0) {
+                                            const { r: qr, c: qc } = q.shift();
+                                            count++;
+                                            for (const [dr2, dc2] of dirs) {
+                                                const nr2 = qr + dr2, nc2 = qc + dc2;
+                                                if (nr2 >= 0 && nr2 < n && nc2 >= 0 && nc2 < n &&
+                                                    grid[nr2][nc2] === nColor && !seen.has(`${nr2},${nc2}`)) {
+                                                    seen.add(`${nr2},${nc2}`);
+                                                    q.push({ r: nr2, c: nc2 });
+                                                }
+                                            }
+                                        }
+                                        neighbors.push({ color: nColor, count });
+                                    }
+                                }
+                            }
+                            if (neighbors.length > 0) {
+                                // Sort by count descending to pick color with most cells
+                                neighbors.sort((a, b) => b.count - a.count);
+                                const newColor = neighbors[0].color;
+                                // Remove from current color
+                                const idx = allCells.findIndex(({ r, c }) => r === cell.r && c === cell.c);
+                                if (idx !== -1) allCells.splice(idx, 1);
+                                // Assign to new color
+                                grid[cell.r][cell.c] = newColor;
+                                // Reset visited for recheck
+                                for (let r = 0; r < n; r++)
+                                    for (let c = 0; c < n; c++)
+                                        visited[r][c] = false;
+                                // Restart check for this color
+                                return ensureConnected(grid, n);
+                            }
+                        }
+                    }
+                }
+                return grid;
+            }
+
+            // ==================== SLIME PLACEMENT (BACKTRACKING) ====================
+            function solveSlimes(colors, n) {
+                const solution = [];
+                const colUsed = new Set();
+                const colorUsed = new Set();
+
+                function hasAdjacent(r, c) {
+                    for (const s of solution) {
+                        if (Math.abs(s.row - r) <= 1 && Math.abs(s.col - c) <= 1) return true;
+                    }
+                    return false;
+                }
+
+                function backtrack(row) {
+                    if (row === n) return true;
+
+                    // Build column candidates and prioritize
+                    const candidates = [];
+                    for (let col = 0; col < n; col++) {
+                        if (colUsed.has(col)) continue;
+                        const color = colors[row][col];
+                        if (colorUsed.has(color)) continue;
+                        if (hasAdjacent(row, col)) continue;
+                        candidates.push(col);
+                    }
+
+                    // Shuffle for variety (but deterministic result matters less for first solution)
+                    for (let i = candidates.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+                    }
+
+                    for (const col of candidates) {
+                        const color = colors[row][col];
+                        colUsed.add(col);
+                        colorUsed.add(color);
+                        solution.push({ row, col });
+
+                        if (backtrack(row + 1)) return true;
+
+                        colUsed.delete(col);
+                        colorUsed.delete(color);
+                        solution.pop();
+                    }
+
+                    return false;
+                }
+
+                if (backtrack(0)) return solution;
+                return null;
+            }
+
+            // ==================== UNIQUENESS CHECK ====================
+            function countSolutions(colors, n, knownSolution) {
+                let count = 0;
+                const colUsed = new Set();
+                const colorUsed = new Set();
+                const current = [];
+
+                function hasAdjacent(r, c) {
+                    for (const s of current) {
+                        if (Math.abs(s.row - r) <= 1 && Math.abs(s.col - c) <= 1) return true;
+                    }
+                    return false;
+                }
+
+                function backtrack(row) {
+                    if (count >= 2) return; // early exit
+                    if (row === n) { count++; return; }
+
+                    for (let col = 0; col < n; col++) {
+                        if (colUsed.has(col)) continue;
+                        const color = colors[row][col];
+                        if (colorUsed.has(color)) continue;
+                        if (hasAdjacent(row, col)) continue;
+
+                        colUsed.add(col);
+                        colorUsed.add(color);
+                        current.push({ row, col });
+
+                        backtrack(row + 1);
+
+                        colUsed.delete(col);
+                        colorUsed.delete(color);
+                        current.pop();
+
+                        if (count >= 2) return;
+                    }
+                }
+
+                backtrack(0);
+                return count;
+            }
+
+            // ==================== PUZZLE GENERATION (MASTER) ====================
+            function generatePuzzle(n) {
+                const startTime = performance.now();
+
+                while (true) {
+                    if (performance.now() - startTime > 20000) {
+                        throw new Error('timeout');
+                    }
+
+                    const colors = ensureConnected(generateRegions(n), n);
+                    const solution = solveSlimes(colors, n);
+
+                    if (!solution) continue;
+
+                    if (n <= 8) {
+                        const solCount = countSolutions(colors, n);
+                        if (solCount !== 1) continue;
+                    }
+
+                    return { colors, solution };
+                }
+            }
+
+            // ==================== COLOR UTILS ====================
+            const CELL_COLORS = [
+                '#F88379', '#FFB347', '#FBCEB1', '#77DD77', '#89CFF0',
+                '#B39EB5', '#FFD1DC', '#CFB096', '#E0B0FF', '#CFCFC4'
+            ];
+
+            function getCellBgColor(colorIdx, n) {
+                return CELL_COLORS[colorIdx % CELL_COLORS.length];
+            }
+
+            function getSlimeColor(colorIdx, n) {
+                const hex = CELL_COLORS[colorIdx % CELL_COLORS.length];
+                const r = Math.max(0, parseInt(hex.substr(1, 2), 16) - 50);
+                const g = Math.max(0, parseInt(hex.substr(3, 2), 16) - 50);
+                const b = Math.max(0, parseInt(hex.substr(5, 2), 16) - 50);
+                return `rgb(${r},${g},${b})`;
+            }
+
+            // ==================== RENDERING ====================
+            function renderBoard() {
+                const n = state.n;
+                board.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+                board.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+                board.innerHTML = '';
+
+                for (let r = 0; r < n; r++) {
+                    for (let c = 0; c < n; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = r;
+                        cell.dataset.col = c;
+                        cell.style.backgroundColor = getCellBgColor(state.colors[r][c], n);
+                        cell.addEventListener('click', () => handleCellClick(r, c));
+                        board.appendChild(cell);
+                    }
+                }
+
+                updateAllCells();
+            }
+
+            function updateAllCells() {
+                const n = state.n;
+                const cells = board.children;
+
+                for (let r = 0; r < n; r++) {
+                    for (let c = 0; c < n; c++) {
+                        const cell = cells[r * n + c];
+                        const mark = state.marks[r][c];
+
+                        // Clear previous content
+                        cell.querySelector('.slime-svg')?.remove();
+                        cell.querySelector('.x-mark')?.remove();
+
+                        if (mark === 'S') {
+                            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                            svg.setAttribute('viewBox', '0 0 1024 1024');
+                            svg.classList.add('slime-svg');
+                            const slimeColor = getSlimeColor(state.colors[r][c], n);
+                            const template = document.getElementById('slimeTemplate');
+                            for (let i = 0; i < template.children.length; i++) {
+                                const clone = template.children[i].cloneNode(true);
+                                clone.setAttribute('fill', slimeColor);
+                                svg.appendChild(clone);
+                            }
+                            cell.appendChild(svg);
+                        } else if (mark === 'X') {
+                            const x = document.createElement('span');
+                            x.className = 'x-mark';
+                            x.textContent = '✕';
+                            cell.appendChild(x);
+                        }
+                    }
+                }
+            }
+
+            function updateCell(r, c) {
+                const n = state.n;
+                const cell = board.children[r * n + c];
+                const mark = state.marks[r][c];
+
+                cell.querySelector('.slime-svg')?.remove();
+                cell.querySelector('.x-mark')?.remove();
+
+                if (mark === 'S') {
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('viewBox', '0 0 1024 1024');
+                    svg.classList.add('slime-svg');
+                    const slimeColor = getSlimeColor(state.colors[r][c], n);
+                    const template = document.getElementById('slimeTemplate');
+                    for (let i = 0; i < template.children.length; i++) {
+                        const clone = template.children[i].cloneNode(true);
+                        clone.setAttribute('fill', slimeColor);
+                        svg.appendChild(clone);
+                    }
+                    cell.appendChild(svg);
+                } else if (mark === 'X') {
+                    const x = document.createElement('span');
+                    x.className = 'x-mark';
+                    x.textContent = '✕';
+                    cell.appendChild(x);
+                } else if (mark === 'E') {
+                    const x = document.createElement('span');
+                    x.className = 'x-mark error';
+                    x.textContent = '✕';
+                    cell.appendChild(x);
+                }
+            }
+
+            // ==================== GAME LOGIC ====================
+            const clickTimers = {}; // key: "r,c" → timer ID
+
+            function isCorrectPosition(r, c) {
+                return state.solution.some(s => s.row === r && s.col === c);
+            }
+
+            function autoMarkX(r, c) {
+                const n = state.n;
+                const dirs = [-1, 0, 1];
+                for (let dr of dirs) {
+                    for (let dc of dirs) {
+                        const nr = r + dr, nc = c + dc;
+                        if (nr === r && nc === c) continue;
+                        if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+                            if (state.marks[nr][nc] === '') {
+                                state.marks[nr][nc] = 'X';
+                                updateCell(nr, nc);
+                            }
+                        }
+                    }
+                }
+                // Same row
+                for (let cc = 0; cc < n; cc++) {
+                    if (cc !== c && state.marks[r][cc] === '') {
+                        state.marks[r][cc] = 'X';
+                        updateCell(r, cc);
+                    }
+                }
+                // Same column
+                for (let rr = 0; rr < n; rr++) {
+                    if (rr !== r && state.marks[rr][c] === '') {
+                        state.marks[rr][c] = 'X';
+                        updateCell(rr, c);
+                    }
+                }
+            }
+
+            function updateLives() {
+                const hearts = livesEl.querySelectorAll('.heart');
+                for (let i = 0; i < hearts.length; i++) {
+                    hearts[i].classList.toggle('lost', i >= state.lives);
+                }
+            }
+
+            function playCorrectSound() {
+                const audio = document.getElementById('correctSound');
+                if (audio) {
+                    audio.currentTime = 0;
+                    audio.play().catch(() => { });
+                }
+            }
+
+            function playErrorSound() {
+                const audio = document.getElementById('errorSound');
+                if (audio) {
+                    audio.currentTime = 0;
+                    audio.play().catch(() => { });
+                }
+            }
+
+            function playPopSound() {
+                const audio = new Audio('pop.mp3');
+                audio.volume = 0.25;
+                audio.playbackRate = 0.7 + Math.random() * 1.2; // 0.7 ~ 1.9
+                audio.play().catch(() => { });
+            }
+
+            function handleCellClick(r, c) {
+                if (state.solved || state.generating) return;
+                if (dragSuppress) { dragSuppress = false; return; }
+
+                const key = `${r},${c}`;
+
+                if (clickTimers[key]) {
+                    // Second click within 500ms → try to place slime
+                    clearTimeout(clickTimers[key]);
+                    delete clickTimers[key];
+
+                    if (state.marks[r][c] === 'S') return;
+
+                    if (isCorrectPosition(r, c)) {
+                        state.marks[r][c] = 'S';
+                        autoMarkX(r, c);
+                        playCorrectSound();
+                    } else {
+                        state.marks[r][c] = 'E';
+                        playErrorSound();
+                        state.lives--;
+                        updateLives();
+                        if (state.lives <= 0) {
+                            updateCell(r, c);
+                            stopTimer();
+                            state.solved = true;
+                            failModal.classList.remove('hidden');
+                            return;
+                        }
+                    }
+                    updateCell(r, c);
+                    updateProgress();
+                    checkWin();
+                } else {
+                    const current = state.marks[r][c];
+
+                    if (current === '') {
+                        // Immediately mark X, then wait for possible second click
+                        state.marks[r][c] = 'X';
+                        updateCell(r, c);
+                        playPopSound();
+                        clickTimers[key] = setTimeout(() => {
+                            delete clickTimers[key];
+                        }, 500);
+                    } else if (current === 'X' || current === 'E') {
+                        // Clear existing X
+                        if (clickTimers[key]) { clearTimeout(clickTimers[key]); delete clickTimers[key]; }
+                        state.marks[r][c] = '';
+                        updateCell(r, c);
+                        playPopSound();
+                    }
+                    updateProgress();
+                    checkWin();
+                }
+            }
+
+            function updateProgress() {
+                const n = state.n;
+                let slimeCount = 0;
+                for (let r = 0; r < n; r++)
+                    for (let c = 0; c < n; c++)
+                        if (state.marks[r][c] === 'S') slimeCount++;
+                progressEl.textContent = `${slimeCount} / ${n}`;
+            }
+
+            function checkWin() {
+                if (state.solved) return;
+                const n = state.n;
+
+                // Check all slimes placed correctly
+                const placedSlimes = [];
+                for (let r = 0; r < n; r++)
+                    for (let c = 0; c < n; c++)
+                        if (state.marks[r][c] === 'S') placedSlimes.push({ r, c });
+
+                if (placedSlimes.length !== n) return;
+
+                // Check against solution
+                const solutionSet = new Set(state.solution.map(s => `${s.row},${s.col}`));
+                const allCorrect = placedSlimes.every(s => solutionSet.has(`${s.r},${s.c}`));
+
+                if (allCorrect) {
+                    state.solved = true;
+                    stopTimer();
+                    const timeStr = formatTime(state.elapsed);
+                    statusEl.textContent = '游戏完成！';
+
+                    // Save best time
+                    const key = `slime-best-${n}`;
+                    const prev = localStorage.getItem(key);
+                    const isNewBest = !state.usedLocate && (!prev || state.elapsed < parseInt(prev));
+                    if (isNewBest) {
+                        localStorage.setItem(key, state.elapsed);
+                    }
+
+                    // Show win modal
+                    document.getElementById('winTime').textContent = timeStr;
+                    document.getElementById('winDetail').textContent = `${state.n}×${state.n}`;
+                    document.getElementById('winMenuBtn').dataset.size = state.n;
+                    document.getElementById('winNewGameBtn').dataset.size = state.n;
+                    const bestEl = document.getElementById('winBest');
+                    if (isNewBest) {
+                        bestEl.classList.remove('hidden');
+                    } else {
+                        bestEl.classList.add('hidden');
+                    }
+                    winModal.classList.remove('hidden');
+                }
+            }
+
+            // ==================== TIMER ====================
+            function startTimer() {
+                stopTimer();
+                state.timerStart = Date.now();
+                state.timerInterval = setInterval(() => {
+                    state.elapsed = Math.floor((Date.now() - state.timerStart) / 1000);
+                    timerEl.textContent = formatTime(state.elapsed);
+                }, 200);
+            }
+
+            function stopTimer() {
+                if (state.timerInterval) {
+                    clearInterval(state.timerInterval);
+                    state.timerInterval = null;
+                }
+            }
+
+            function formatTime(seconds) {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+
+            // ==================== GAME CONTROL ====================
+            function showLoading(show) {
+                loadingEl.classList.toggle('hidden', !show);
+            }
+
+            async function newGame(n) {
+                if (state.generating) return;
+                state.generating = true;
+                state.solved = false;
+                state.usedLocate = false;
+                stopTimer();
+                showLoading(true);
+                messageEl.textContent = '';
+
+                let retry = false;
+                try {
+                    // Use setTimeout to let loading overlay render
+                    const puzzle = await new Promise((resolve, reject) => {
+                        setTimeout(() => {
+                            try {
+                                const result = generatePuzzle(n);
+                                resolve(result);
+                            } catch (e) {
+                                reject(e);
+                            }
+                        }, 50);
+                    });
+
+                    state.n = n;
+                    state.colors = puzzle.colors;
+                    state.solution = puzzle.solution;
+                    state.marks = Array.from({ length: n }, () => Array(n).fill(''));
+                    state.elapsed = 0;
+                    state.lives = 2;
+                    timerEl.textContent = '00:00';
+                    progressEl.textContent = `0 / ${n}`;
+                    statusEl.innerHTML = '点击标记X，双击标记 <svg style="display:inline;vertical-align:middle;width:1.1em;height:1.1em;color:#999" viewBox="0 0 1024 1024"><path d="M508.44 927.29c-23.47 0-47.64-.71-71.11-2.13-71.82-4.98-137.96-16.36-200.53-35.56C127.29 856.18 57.6 779.38 29.16 661.33c-25.6-108.8-7.11-216.89 55.46-321.42 73.96-123.02 179.91-201.24 315.02-231.11 6.4-1.42 12.8-2.13 18.49-3.56l6.4-.71c15.64-2.84 31.29-2.84 46.22-3.56 7.82 0 14.93-.71 22.76-.71 174.22 4.27 315.02 70.4 418.13 194.84 71.11 86.04 103.11 182.76 93.87 288-9.24 103.82-59.02 191.29-148.62 259.56-60.44 46.22-130.13 62.58-184.89 71.11-52.62 9.24-107.38 13.51-163.56 13.51zM499.2 128.71c-24.89 0-51.2 2.13-76.09 5.69-113.07 17.78-208.36 76.09-282.31 174.22C59.02 417.42 30.58 531.91 56.18 649.24c24.18 110.93 88.18 182.76 190.58 213.33 78.22 23.47 163.56 34.84 260.27 35.56h14.93c38.4 0 78.22-2.84 122.31-9.24 48.36-7.11 98.84-15.64 144.36-38.4 172.09-86.76 238.22-275.91 157.87-450.13-41.24-88.89-108.8-158.58-201.96-208.36-80.36-41.96-162.13-63.29-245.33-63.29z" fill="currentColor"/><path d="M758.76 829.16c-9.24 0-14.93-3.56-17.07-9.96-2.13-6.4.71-12.09 7.11-15.64 3.56-2.13 7.82-3.56 12.09-4.98 1.42-.71 2.84-.71 3.56-1.42 49.78-19.2 80.36-43.38 98.84-78.22 2.84-4.98 6.4-11.38 13.51-11.38 2.13 0 4.27.71 7.11 2.13 12.8 7.11 6.4 19.2 4.27 23.47-19.91 36.98-51.2 64-98.84 85.33-7.11 3.56-14.93 5.69-21.33 7.82-2.84.71-4.98 2.13-7.82 2.84h-1.42z" fill="currentColor"/><path d="M399.64 546.84c-15.64-.71-32.71-2.84-46.22-16.36-3.56-2.84-13.51-12.8-4.98-23.47 2.84-3.56 6.4-4.98 9.96-4.98 4.98 0 9.24 2.84 13.51 6.4 8.53 6.4 17.78 9.96 27.73 9.96 9.24 0 19.2-2.84 30.58-8.53 2.13-.71 3.56-2.13 5.69-3.56 1.42-1.42 3.56-2.13 4.98-3.56 3.56-2.13 6.4-2.84 9.24-2.84 3.56 0 7.11 1.42 9.96 4.98 5.69 6.4 4.27 13.51-2.13 20.62-17.07 17.07-39.82 20.62-58.31 21.33z" fill="currentColor"/><path d="M582.4 477.87c-1.42 0-3.56 0-4.98-.71-14.22-2.84-17.78-14.22-19.2-22.76-.71-2.13 0-4.27 0-6.4v-2.84c0-21.33 7.82-34.84 22.76-39.11 2.84-.71 4.98-.71 7.11-.71 8.53 0 14.93 4.98 19.2 13.51 5.69 12.8 4.98 27.02-2.84 42.67-4.98 11.38-12.09 16.36-22.04 16.36z" fill="currentColor"/><path d="M228.27 484.27c-3.56 0-6.4-.71-9.96-2.13-11.38-4.98-16.36-14.93-15.64-29.87.71-27.02 12.8-35.56 22.76-39.11 2.84-.71 5.69-1.42 7.82-1.42 8.53 0 14.93 4.98 18.49 13.51 6.4 17.07 4.27 34.13-7.11 49.78-3.56 5.69-9.96 9.24-16.36 9.24z" fill="currentColor"/><path d="M890.31 674.84c-9.96 0-14.93-4.98-14.93-14.22 0-8.53 5.69-14.22 14.22-14.93 4.27 0 7.82 1.42 10.67 4.27 2.84 2.84 3.56 6.4 3.56 10.67-.71 7.82-5.69 13.51-13.51 14.22z" fill="currentColor"/></svg>';
+
+                    renderBoard();
+                    updateLives();
+                    startTimer();
+                } catch (e) {
+                    messageEl.textContent = '正在生成谜题，请稍候…';
+                    retry = true;
+                    setTimeout(() => newGame(n), 100);
+                } finally {
+                    if (!retry) {
+                        state.generating = false;
+                        showLoading(false);
+                    }
+                }
+            }
+
+            function resetSamePuzzle() {
+                const n = state.n;
+                state.solved = false;
+                state.generating = false;
+                stopTimer();
+                state.marks = Array.from({ length: n }, () => Array(n).fill(''));
+                state.lives = 2;
+                state.elapsed = 0;
+                timerEl.textContent = '00:00';
+                progressEl.textContent = `0 / ${n}`;
+                statusEl.innerHTML = '点击标记X，双击标记 <svg style="display:inline;vertical-align:middle;width:1.1em;height:1.1em;color:#999" viewBox="0 0 1024 1024"><path d="M508.44 927.29c-23.47 0-47.64-.71-71.11-2.13-71.82-4.98-137.96-16.36-200.53-35.56C127.29 856.18 57.6 779.38 29.16 661.33c-25.6-108.8-7.11-216.89 55.46-321.42 73.96-123.02 179.91-201.24 315.02-231.11 6.4-1.42 12.8-2.13 18.49-3.56l6.4-.71c15.64-2.84 31.29-2.84 46.22-3.56 7.82 0 14.93-.71 22.76-.71 174.22 4.27 315.02 70.4 418.13 194.84 71.11 86.04 103.11 182.76 93.87 288-9.24 103.82-59.02 191.29-148.62 259.56-60.44 46.22-130.13 62.58-184.89 71.11-52.62 9.24-107.38 13.51-163.56 13.51zM499.2 128.71c-24.89 0-51.2 2.13-76.09 5.69-113.07 17.78-208.36 76.09-282.31 174.22C59.02 417.42 30.58 531.91 56.18 649.24c24.18 110.93 88.18 182.76 190.58 213.33 78.22 23.47 163.56 34.84 260.27 35.56h14.93c38.4 0 78.22-2.84 122.31-9.24 48.36-7.11 98.84-15.64 144.36-38.4 172.09-86.76 238.22-275.91 157.87-450.13-41.24-88.89-108.8-158.58-201.96-208.36-80.36-41.96-162.13-63.29-245.33-63.29z" fill="currentColor"/><path d="M758.76 829.16c-9.24 0-14.93-3.56-17.07-9.96-2.13-6.4.71-12.09 7.11-15.64 3.56-2.13 7.82-3.56 12.09-4.98 1.42-.71 2.84-.71 3.56-1.42 49.78-19.2 80.36-43.38 98.84-78.22 2.84-4.98 6.4-11.38 13.51-11.38 2.13 0 4.27.71 7.11 2.13 12.8 7.11 6.4 19.2 4.27 23.47-19.91 36.98-51.2 64-98.84 85.33-7.11 3.56-14.93 5.69-21.33 7.82-2.84.71-4.98 2.13-7.82 2.84h-1.42z" fill="currentColor"/><path d="M399.64 546.84c-15.64-.71-32.71-2.84-46.22-16.36-3.56-2.84-13.51-12.8-4.98-23.47 2.84-3.56 6.4-4.98 9.96-4.98 4.98 0 9.24 2.84 13.51 6.4 8.53 6.4 17.78 9.96 27.73 9.96 9.24 0 19.2-2.84 30.58-8.53 2.13-.71 3.56-2.13 5.69-3.56 1.42-1.42 3.56-2.13 4.98-3.56 3.56-2.13 6.4-2.84 9.24-2.84 3.56 0 7.11 1.42 9.96 4.98 5.69 6.4 4.27 13.51-2.13 20.62-17.07 17.07-39.82 20.62-58.31 21.33z" fill="currentColor"/><path d="M582.4 477.87c-1.42 0-3.56 0-4.98-.71-14.22-2.84-17.78-14.22-19.2-22.76-.71-2.13 0-4.27 0-6.4v-2.84c0-21.33 7.82-34.84 22.76-39.11 2.84-.71 4.98-.71 7.11-.71 8.53 0 14.93 4.98 19.2 13.51 5.69 12.8 4.98 27.02-2.84 42.67-4.98 11.38-12.09 16.36-22.04 16.36z" fill="currentColor"/><path d="M228.27 484.27c-3.56 0-6.4-.71-9.96-2.13-11.38-4.98-16.36-14.93-15.64-29.87.71-27.02 12.8-35.56 22.76-39.11 2.84-.71 5.69-1.42 7.82-1.42 8.53 0 14.93 4.98 18.49 13.51 6.4 17.07 4.27 34.13-7.11 49.78-3.56 5.69-9.96 9.24-16.36 9.24z" fill="currentColor"/><path d="M890.31 674.84c-9.96 0-14.93-4.98-14.93-14.22 0-8.53 5.69-14.22 14.22-14.93 4.27 0 7.82 1.42 10.67 4.27 2.84 2.84 3.56 6.4 3.56 10.67-.71 7.82-5.69 13.51-13.51 14.22z" fill="currentColor"/></svg>';
+                messageEl.textContent = '';
+                updateAllCells();
+                updateLives();
+                startTimer();
+            }
+
+            // ==================== SCREEN SWITCHING ====================
+            function showMenu() {
+                stopTimer();
+                state.solved = false;
+                state.generating = false;
+                state.marks = [];
+                state.colors = [];
+                state.solution = [];
+                board.innerHTML = '';
+                messageEl.textContent = '';
+                refreshBestTimes();
+                gameScreen.style.display = 'none';
+                menuScreen.style.display = 'block';
+            }
+
+            function startGame(n) {
+                gameScreen.style.display = 'block';
+                menuScreen.style.display = 'none';
+                newGame(n);
+            }
+
+            // ==================== BEST TIMES ====================
+            function formatTimeHHMMSS(seconds) {
+                if (seconds === null || seconds === undefined || seconds <= 0) return '--';
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function refreshBestTimes() {
+                for (let n = 5; n <= 10; n++) {
+                    const key = `slime-best-${n}`;
+                    const val = localStorage.getItem(key);
+                    const el = document.getElementById(`bestTime${n}`);
+                    if (val !== null) {
+                        el.textContent = '最佳 ' + formatTimeHHMMSS(parseInt(val));
+                        el.classList.add('has-record');
+                    } else {
+                        el.textContent = '--';
+                        el.classList.remove('has-record');
+                    }
+                }
+            }
+
+            // ==================== EVENT BINDINGS ====================
+            menuDiffBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    menuDiffBtns.forEach(b => { b.style.borderColor = '#e5e5e5'; b.style.background = '#FFFFFF'; });
+                    btn.style.borderColor = '#1a1a1a';
+                    btn.style.background = '#f5f5f5';
+                    selectedMenuSize = parseInt(btn.dataset.size);
+                    startGameBtn.disabled = false;
+                    startGameBtn.textContent = `开始游戏 (${selectedMenuSize}×${selectedMenuSize})`;
+                });
+            });
+
+            startGameBtn.addEventListener('click', () => {
+                if (selectedMenuSize) {
+                    startGame(selectedMenuSize);
+                }
+            });
+
+            menuRulesBtn.addEventListener('click', () => {
+                rulesModal.classList.remove('hidden');
+            });
+
+            closeRulesBtn.addEventListener('click', () => {
+                rulesModal.classList.add('hidden');
+            });
+
+            rulesModal.addEventListener('click', (e) => {
+                if (e.target === rulesModal) rulesModal.classList.add('hidden');
+            });
+
+            backMenuBtn.addEventListener('click', () => {
+                showMenu();
+            });
+
+            newGameBtn.addEventListener('click', () => {
+                newGame(state.n);
+            });
+
+            locateBtn.addEventListener('click', () => {
+                if (state.solved) return;
+                hintInput.value = '';
+                hintModal.classList.remove('hidden');
+                hintInput.focus();
+            });
+
+            hintConfirmBtn.addEventListener('click', () => {
+                if (hintInput.value.trim() !== '我是大笨蛋') return;
+                hintModal.classList.add('hidden');
+                executeHint();
+            });
+
+            hintCancelBtn.addEventListener('click', () => {
+                hintModal.classList.add('hidden');
+            });
+
+            hintModal.addEventListener('click', (e) => {
+                if (e.target === hintModal) hintModal.classList.add('hidden');
+            });
+
+            hintInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') hintConfirmBtn.click();
+            });
+
+            function executeHint() {
+                if (state.solved) return;
+                state.usedLocate = true;
+                for (const { row, col } of state.solution) {
+                    if (state.marks[row][col] !== 'S') {
+                        state.marks[row][col] = 'S';
+                        updateCell(row, col);
+                        autoMarkX(row, col);
+                        playCorrectSound();
+                        updateProgress();
+                        checkWin();
+                        return;
+                    }
+                }
+            }
+
+            // ==================== WIN MODAL ====================
+            const winNewGameBtn = document.getElementById('winNewGameBtn');
+            const winMenuBtn = document.getElementById('winMenuBtn');
+
+            winNewGameBtn.addEventListener('click', () => {
+                winModal.classList.add('hidden');
+                const size = parseInt(winNewGameBtn.dataset.size) || state.n;
+                newGame(size);
+            });
+
+            winMenuBtn.addEventListener('click', () => {
+                winModal.classList.add('hidden');
+                showMenu();
+            });
+
+            // ==================== FAIL MODAL ====================
+            const failRetryBtn = document.getElementById('failRetryBtn');
+            const failMenuBtn = document.getElementById('failMenuBtn');
+
+            failRetryBtn.addEventListener('click', () => {
+                failModal.classList.add('hidden');
+                resetSamePuzzle();
+            });
+
+            failMenuBtn.addEventListener('click', () => {
+                failModal.classList.add('hidden');
+                showMenu();
+            });
+
+            // ==================== DRAG TO MARK X ====================
+            let isDragging = false;
+            let dragSuppress = false;
+            let lastDragKey = null;
+            let dragStartKey = null;
+            let dragMode = null; // 'mark' or 'clear'
+
+            board.addEventListener('pointerdown', (e) => {
+                const cell = e.target.closest('.cell');
+                if (!cell || state.solved || state.generating) return;
+                const r = parseInt(cell.dataset.row);
+                const c = parseInt(cell.dataset.col);
+                const mark = state.marks[r][c];
+
+                if (mark === 'S') return; // slime cells ignored
+
+                isDragging = true;
+                dragSuppress = false;
+                lastDragKey = null;
+                dragStartKey = `${r},${c}`;
+                dragMode = (mark === 'X' || mark === 'E') ? 'clear' : 'mark';
+            });
+
+            function dragAct(key) {
+                const [r, c] = key.split(',').map(Number);
+                const mark = state.marks[r][c];
+                if (state.solved || state.generating) return;
+                if (clickTimers[key]) { clearTimeout(clickTimers[key]); delete clickTimers[key]; }
+
+                if (dragMode === 'mark' && mark === '') {
+                    state.marks[r][c] = 'X';
+                    updateCell(r, c);
+                    playPopSound();
+                } else if (dragMode === 'clear' && (mark === 'X' || mark === 'E')) {
+                    state.marks[r][c] = '';
+                    updateCell(r, c);
+                    playPopSound();
+                }
+            }
+
+            board.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const cell = e.target.closest('.cell');
+                if (!cell) return;
+                const key = `${cell.dataset.row},${cell.dataset.col}`;
+                if (key === lastDragKey) return;
+
+                dragSuppress = true;
+
+                if (dragStartKey && dragStartKey !== key) {
+                    dragAct(dragStartKey);
+                    dragStartKey = null;
+                }
+
+                lastDragKey = key;
+                dragAct(key);
+            });
+
+            document.addEventListener('pointerup', () => {
+                isDragging = false;
+                dragStartKey = null;
+                dragMode = null;
+            });
+
+            // ==================== INIT ====================
+            function init() {
+                refreshBestTimes();
+                gameScreen.style.display = 'none';
+                menuScreen.style.display = 'block';
+            }
+
+            init();
+        })();
+    </script>
+    <audio id="correctSound" src="notification_message.mp3" preload="auto"></audio>
+    <audio id="errorSound" src="error_sound.mp3" preload="auto"></audio>
+</body>
+
+</html>
