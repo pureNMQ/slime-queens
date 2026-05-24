@@ -1019,7 +1019,8 @@
                         cell.dataset.row = r;
                         cell.dataset.col = c;
                         cell.style.backgroundColor = getCellBgColor(state.colors[r][c], n);
-                        cell.addEventListener('click', () => handleCellClick(r, c));
+                        // All interaction handled by board-level pointer events
+
                         board.appendChild(cell);
                     }
                 }
@@ -1161,6 +1162,36 @@
                 audio.volume = 0.25;
                 audio.playbackRate = 0.7 + Math.random() * 1.2; // 0.7 ~ 1.9
                 audio.play().catch(() => { });
+            }
+
+            function placeSlimeDirect(r, c) {
+                if (state.solved || state.generating) return;
+                if (state.marks[r][c] === 'S') return;
+
+                // Clear any pending click timer
+                const key = `${r},${c}`;
+                if (clickTimers[key]) { clearTimeout(clickTimers[key]); delete clickTimers[key]; }
+
+                if (isCorrectPosition(r, c)) {
+                    state.marks[r][c] = 'S';
+                    autoMarkX(r, c);
+                    playCorrectSound();
+                } else {
+                    state.marks[r][c] = 'E';
+                    playErrorSound();
+                    state.lives--;
+                    updateLives();
+                    if (state.lives <= 0) {
+                        updateCell(r, c);
+                        stopTimer();
+                        state.solved = true;
+                        failModal.classList.remove('hidden');
+                        return;
+                    }
+                }
+                updateCell(r, c);
+                updateProgress();
+                checkWin();
             }
 
             function handleCellClick(r, c) {
@@ -1519,12 +1550,41 @@
                 showMenu();
             });
 
-            // ==================== DRAG TO MARK X ====================
-            let isDragging = false;
-            let dragSuppress = false;
-            let lastDragKey = null;
-            let dragStartKey = null;
-            let dragMode = null; // 'mark' or 'clear'
+            // ==================== UNIFIED INPUT HANDLER ====================
+            // Pointer Events API handles both mouse and touch identically.
+            // - pointerdown on empty → start drag in "mark X" mode
+            // - pointerdown on X/E → start drag in "clear" mode
+            // - pointermove while dragging → mark/clear cells along path
+            // - pointerup with no movement (tap):
+            //     first tap on empty → mark X; tap again on X → clear X
+            //     double-tap on same cell → place slime
+
+            let pointerDownInfo = null; // { r, c, pointerId, startMark, startX, startY }
+            let lastDragCell = null;    // last cell visited during drag (r,c)
+            let justDragged = false;    // suppress tap action after drag
+            let lastTapTime = 0;        // for double-tap detection
+            let lastTapCell = null;     // cell key of last tap for double-tap validation
+            const DOUBLE_TAP_MS = 300;  // max ms between two taps
+            const DRAG_THRESHOLD = 5;    // min pixels to move before considered a drag
+
+            function getCellFromPoint(x, y) {
+                const el = document.elementFromPoint(x, y);
+                return el?.closest('.cell');
+            }
+
+            function applyMarkToCell(r, c, mode) {
+                const mark = state.marks[r][c];
+                if (mode === 'mark' && mark === '') {
+                    state.marks[r][c] = 'X';
+                    updateCell(r, c);
+                    playPopSound();
+                } else if (mode === 'clear' && (mark === 'X' || mark === 'E')) {
+                    state.marks[r][c] = '';
+                    updateCell(r, c);
+                    playPopSound();
+                }
+                // Slime cells ('S') are never modified
+            }
 
             board.addEventListener('pointerdown', (e) => {
                 const cell = e.target.closest('.cell');
@@ -1532,56 +1592,98 @@
                 const r = parseInt(cell.dataset.row);
                 const c = parseInt(cell.dataset.col);
                 const mark = state.marks[r][c];
+                if (mark === 'S') return; // cannot touch slime cells
 
-                if (mark === 'S') return; // slime cells ignored
-
-                isDragging = true;
-                dragSuppress = false;
-                lastDragKey = null;
-                dragStartKey = `${r},${c}`;
-                dragMode = (mark === 'X' || mark === 'E') ? 'clear' : 'mark';
+                pointerDownInfo = { r, c, pointerId: e.pointerId, startMark: mark, startX: e.clientX, startY: e.clientY };
+                lastDragCell = null;
+                justDragged = false;
                 board.setPointerCapture(e.pointerId);
             });
 
-            function dragAct(key) {
-                const [r, c] = key.split(',').map(Number);
-                const mark = state.marks[r][c];
-                if (state.solved || state.generating) return;
-                if (clickTimers[key]) { clearTimeout(clickTimers[key]); delete clickTimers[key]; }
-
-                if (dragMode === 'mark' && mark === '') {
-                    state.marks[r][c] = 'X';
-                    updateCell(r, c);
-                    playPopSound();
-                } else if (dragMode === 'clear' && (mark === 'X' || mark === 'E')) {
-                    state.marks[r][c] = '';
-                    updateCell(r, c);
-                    playPopSound();
-                }
-            }
-
             board.addEventListener('pointermove', (e) => {
-                if (!isDragging) return;
-                const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell');
+                if (!pointerDownInfo) return;
+                const cell = getCellFromPoint(e.clientX, e.clientY);
                 if (!cell) return;
-                const key = `${cell.dataset.row},${cell.dataset.col}`;
-                if (key === lastDragKey) return;
 
-                dragSuppress = true;
+                const nr = parseInt(cell.dataset.row);
+                const nc = parseInt(cell.dataset.col);
+                const key = `${nr},${nc}`;
 
-                if (dragStartKey && dragStartKey !== key) {
-                    dragAct(dragStartKey);
-                    dragStartKey = null;
+                // Skip if same cell as last event
+                if (key === lastDragCell) return;
+
+                // Mode is locked to whatever the starting cell was at pointerdown (never changes)
+                const mode = (pointerDownInfo.startMark === 'X' || pointerDownInfo.startMark === 'E') ? 'clear' : 'mark';
+
+                // Check if pointer has moved enough to be considered a drag
+                const dx = e.clientX - pointerDownInfo.startX;
+                const dy = e.clientY - pointerDownInfo.startY;
+                const moved = Math.sqrt(dx * dx + dy * dy) > DRAG_THRESHOLD;
+
+                if (lastDragCell === null) {
+                    // First move: mark the starting cell (we just left it)
+                    applyMarkToCell(pointerDownInfo.r, pointerDownInfo.c, mode);
+                    if (moved) justDragged = true;
+                } else {
+                    // Subsequent moves: mark the previous cell (the one we just left)
+                    const [pr, pc] = lastDragCell.split(',').map(Number);
+                    applyMarkToCell(pr, pc, mode);
+                    if (moved) justDragged = true;
                 }
 
-                lastDragKey = key;
-                dragAct(key);
+                // Mark the new cell we just entered
+                applyMarkToCell(nr, nc, mode);
+
+                lastDragCell = key;
             });
 
-            document.addEventListener('pointerup', () => {
-                isDragging = false;
-                dragStartKey = null;
-                dragMode = null;
+            board.addEventListener('pointerup', (e) => {
+                if (!pointerDownInfo) return;
+                const { r, c, startMark, startX, startY } = pointerDownInfo;
+                const now = Date.now();
+
+                // Mode is locked to whatever the starting cell was at pointerdown
+                const mode = (startMark === 'X' || startMark === 'E') ? 'clear' : 'mark';
+
+                // Check if pointer has moved enough to be considered a drag
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const moved = Math.sqrt(dx * dx + dy * dy) > DRAG_THRESHOLD;
+
+                if (moved) {
+                    // It was a drag - mark the final cell if not already marked
+                    if (lastDragCell !== null) {
+                        const [lr, lc] = lastDragCell.split(',').map(Number);
+                        applyMarkToCell(lr, lc, mode);
+                    }
+                } else {
+                    // It was a tap (no drag)
+                    const key = `${r},${c}`;
+
+                    if (lastTapTime > 0 && lastTapCell === key && now - lastTapTime < DOUBLE_TAP_MS) {
+                        // Double tap on same cell → place slime
+                        lastTapTime = 0;
+                        lastTapCell = null;
+                        placeSlimeDirect(r, c);
+                    } else {
+                        // Single tap → mark or clear based on original startMark
+                        lastTapTime = now;
+                        lastTapCell = key;
+                        applyMarkToCell(r, c, mode);
+                        updateProgress();
+                        checkWin();
+                    }
+                }
+
+                pointerDownInfo = null;
+                lastDragCell = null;
+                justDragged = false;
+            });
+
+            board.addEventListener('pointercancel', () => {
+                pointerDownInfo = null;
+                lastDragCell = null;
+                justDragged = false;
             });
 
             // ==================== INIT ====================
